@@ -3,6 +3,7 @@ import api from "../api/axios";
 import Topbar from "../components/Topbar";
 import Toast from "../components/Toast";
 import ConfirmDialog from "../components/ConfirmDialog";
+import BulkImportModal from "../components/BulkImportModal";
 
 const TABS = ["Overview", "Departments", "Subjects", "Teachers", "Students"];
 
@@ -313,6 +314,7 @@ function PeopleManager({ role, notify, endpoint }) {
   });
   const [pendingDelete, setPendingDelete] = useState(null);
   const [search, setSearch] = useState("");
+  const [showBulkImport, setShowBulkImport] = useState(false);
 
   const load = useCallback(() => {
     api.get(endpoint).then(({ data }) => setList(data.data));
@@ -359,6 +361,15 @@ function PeopleManager({ role, notify, endpoint }) {
   });
 
   return (
+    <div>
+      <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
+        <div className="text-[15px] text-muted uppercase tracking-wider">
+          Manage {role === "teacher" ? "Teachers" : "Students"}
+        </div>
+        <button type="button" className="btn btn-brass btn-sm" onClick={() => setShowBulkImport(true)}>
+          Bulk Import (CSV / Excel / Word)
+        </button>
+      </div>
     <div className="grid grid-cols-[320px_1fr] gap-5">
       <div className="card">
         <div className="text-[15px] text-muted uppercase tracking-wider mb-3.5">Add {role === "teacher" ? "Teacher" : "Student"}</div>
@@ -452,6 +463,17 @@ function PeopleManager({ role, notify, endpoint }) {
         onConfirm={handleDelete}
         onCancel={() => setPendingDelete(null)}
       />
+    </div>
+
+      {showBulkImport && (
+        <BulkImportModal
+          role={role}
+          departments={departments}
+          endpoint={`${endpoint}/bulk-import`}
+          onClose={() => setShowBulkImport(false)}
+          onDone={load}
+        />
+      )}
     </div>
   );
 }
